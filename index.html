@@ -1,0 +1,254 @@
+# PRO Dating App (Mobile Fullscreen + WhatsApp Only)
+
+```html
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>პაემნის აპი 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Itim&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    width:100vw;
+    height:100dvh;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#ffeef2,#ffd6e0);
+    font-family:'Pacifico',cursive;
+}
+
+.container{
+    width:100vw;
+    height:100dvh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:20px;
+}
+
+h1{
+    color:#d63384;
+    font-size:2rem;
+}
+
+button{
+    padding:14px 24px;
+    border:none;
+    border-radius:40px;
+    font-family:Itim;
+    font-size:1.1rem;
+    cursor:pointer;
+}
+
+#yes{
+    background:#ff4d6d;
+    color:white;
+}
+
+#no{
+    background:#777;
+    color:white;
+    position:absolute;
+}
+
+.hidden{display:none;}
+
+.step{
+    width:100%;
+    max-width:420px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+    margin-top:15px;
+}
+
+.card{
+    padding:12px;
+    background:white;
+    border-radius:15px;
+    cursor:pointer;
+}
+
+.card.selected{
+    border:2px solid #ff4d6d;
+    background:#fff0f4;
+}
+
+.heart{
+    position:fixed;
+    top:-10px;
+    color:red;
+    animation:fall 4s linear;
+}
+
+@keyframes fall{to{transform:translateY(110vh);}}
+
+#wa{
+    margin-top:15px;
+    background:#25D366;
+    color:white;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1 id="q">წამოხვალ ჩემთან პაემანზე? ❤️</h1>
+
+<div>
+    <button id="yes">დიახ ❤️</button>
+    <button id="no">არა 😅</button>
+</div>
+
+
+<!-- STEP 1 -->
+<div id="step1" class="step hidden">
+    <h3>აირჩიე თარიღი ⏰</h3>
+    <input type="date" id="date">
+    <input type="time" id="time">
+    <br>
+    <button id="next">შემდეგი</button>
+</div>
+
+
+<!-- STEP 2 -->
+<div id="step2" class="step hidden">
+    <h3>რა ვჭამოთ? 🍽️</h3>
+
+    <div class="cards">
+        <div class="card">🍕 პიცა</div>
+        <div class="card">🍣 სუში</div>
+        <div class="card">🍔 ბურგერი</div>
+        <div class="card">🍰 დესერტი</div>
+    </div>
+
+    <button id="finish">დასრულება</button>
+</div>
+
+
+<!-- FINAL -->
+<div id="final" class="step hidden">
+    <h2>💖 ყველაფერი მზადაა</h2>
+    <p id="text"></p>
+
+    <button id="wa">გაგზავნა WhatsApp-ზე 📲</button>
+</div>
+
+</div>
+
+<script>
+
+let selected=[];
+let date,time;
+
+const no=document.getElementById('no');
+const yes=document.getElementById('yes');
+
+// NO button constantly avoids cursor
+
+function moveNo(){
+    const x=Math.random()*(window.innerWidth-100);
+    const y=Math.random()*(window.innerHeight-100);
+    no.style.left=x+'px';
+    no.style.top=y+'px';
+}
+
+// flee before click attempt
+no.addEventListener('mouseover',moveNo);
+no.addEventListener('touchstart',moveNo);
+document.addEventListener('mousemove',(e)=>{
+    const rect=no.getBoundingClientRect();
+    const dx=e.clientX-rect.left;
+    const dy=e.clientY-rect.top;
+    const dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist<120){
+        moveNo();
+    }
+});
+
+
+yes.onclick=()=>{
+    document.getElementById('q').innerText="ვიცოდი ❤️";
+    yes.style.display="none";
+    no.style.display="none";
+    document.getElementById('step1').classList.remove('hidden');
+
+    confetti({particleCount:150,spread:80});
+};
+
+
+document.getElementById('next').onclick=()=>{
+    date=document.getElementById('date').value;
+    time=document.getElementById('time').value;
+
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('step2').classList.remove('hidden');
+};
+
+// food select
+
+const cards=document.querySelectorAll('.card');
+cards.forEach(c=>{
+    c.onclick=()=>{
+        c.classList.toggle('selected');
+        let t=c.innerText;
+        selected.includes(t)?selected=selected.filter(x=>x!=t):selected.push(t);
+    }
+});
+
+
+document.getElementById('finish').onclick=()=>{
+
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('final').classList.remove('hidden');
+
+    document.getElementById('text').innerHTML=
+    `📅 ${date} ⏰ ${time}<br>🍽️ ${selected.join(', ')}`;
+
+    confetti({particleCount:200,spread:100});
+};
+
+// WHATSAPP ONLY
+
+document.getElementById('wa').onclick=()=>{
+    const phone="995591206068";
+    const msg=`💖 პაემანი:\n${date} ${time}\n🍽️ ${selected.join(', ')}`;
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`);
+};
+
+function createHeart(){
+    const h=document.createElement('div');
+    h.classList.add('heart');
+    h.innerHTML='❤️';
+    h.style.left=Math.random()*100+'vw';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),4000);
+}
+
+setInterval(createHeart,400);
+
+</script>
+
+</body>
+</html>
+```
+
